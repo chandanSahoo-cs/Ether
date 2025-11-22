@@ -43,18 +43,18 @@ function parseRESP(
         return null;
       }
 
-      if (offset + len + 2 > input.length) {
+      if (offset + len > input.length) {
         return null;
       }
 
       const value = input.slice(offset, offset + len);
 
-      if (
-        offset + len + 2 > input.length ||
-        input.slice(offset + len, offset + len + 2) !== "\r\n"
-      ) {
-        return null;
-      }
+      //   if (
+      //     offset + len + 2 > input.length ||
+      //     input.slice(offset + len, offset + len + 2) !== "\r\n"
+      //   ) {
+      //     return null;
+      //   }
 
       offset += len + 2;
 
@@ -96,6 +96,7 @@ function parseRESP(
 
       if (count < 0) return null;
 
+
       const items: RESPValue[] = [];
 
       for (let i = 0; i < count; i++) {
@@ -106,6 +107,7 @@ function parseRESP(
         if (item === null) return null;
         items.push(item);
       }
+
 
       return items;
     }
@@ -127,6 +129,7 @@ function parseMultipleRESP(input: string): RESPValue[] {
     output.push(value);
     offset = nextOffset;
   }
+
 
   return output;
 }

@@ -1,5 +1,5 @@
-import { formatString } from "./resp-helper";
-import type { RESPValue } from "./resp-parser";
+import { formatString } from "./resp-helper.ts";
+import type { RESPValue } from "./resp-parser.ts";
 
 const commands: Record<string, (args: RESPValue[]) => string> = {
   PING: () => formatString({ type: "simple", str: "PONG" }),
