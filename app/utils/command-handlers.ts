@@ -70,7 +70,7 @@ const commands: Record<string, (args: RESPValue[]) => string> = {
 
     const [key, value, ...rest] = args as string[];
 
-    let expiry: number | undefined;
+    let expiry: number | undefined=0;
     let nx = false;
     let xx = false;
 
@@ -83,7 +83,7 @@ const commands: Record<string, (args: RESPValue[]) => string> = {
           if (isNaN(pxVal)) {
             return formatString({ type: "error", str: "Invalid PX expiry" });
           }
-          expiry = Date.now() + pxVal;
+          expiry += Date.now() + pxVal;
           i++;
           break;
 
@@ -92,7 +92,7 @@ const commands: Record<string, (args: RESPValue[]) => string> = {
           if (isNaN(exVal)) {
             return formatString({ type: "error", str: "Invalid EX expiry" });
           }
-          expiry = Date.now() + exVal * 1000;
+          expiry += Date.now() + exVal * 1000;
           i++;
           break;
 
