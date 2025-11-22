@@ -68,53 +68,58 @@ const commands: Record<string, (args: RESPValue[]) => string> = {
       }
     }
 
-    const [key, value, opt, optVal] = args as string[];
+    const [key, value, ...rest] = args as string[];
 
     let expiry: number | undefined;
+    let nx = false;
+    let xx = false;
 
-    if (opt && typeof opt === "string") {
-      const optType = opt.toUpperCase();
+    for (let i = 0; i < rest.length; i++) {
+      const opt = rest[i].toUpperCase();
 
-      const expiryVal = parseInt(optVal, 10);
-
-      switch (optType) {
+      switch (opt) {
         case "PX":
-          if (!optVal)
-            return formatString({ type: "error", str: "Expiry not provided" });
-          if (isNaN(expiryVal)) {
-            return formatString({ type: "error", str: "Invalid expiry value" });
+          const pxVal = parseInt(rest[i + 1], 10);
+          if (isNaN(pxVal)) {
+            return formatString({ type: "error", str: "Invalid PX expiry" });
           }
-          expiry = Date.now() + expiryVal;
-          setEntry(key, { value, expiry });
+          expiry = Date.now() + pxVal;
+          i++;
           break;
-          
-          case "EX":
-          if (!optVal)
-            return formatString({ type: "error", str: "Expiry not provided" });
-          if (isNaN(expiryVal)) {
-            return formatString({ type: "error", str: "Invalid expiry value" });
+
+        case "EX":
+          const exVal = parseInt(rest[i + 1], 10);
+          if (isNaN(exVal)) {
+            return formatString({ type: "error", str: "Invalid EX expiry" });
           }
-          expiry = Date.now() + expiryVal * 1000;
-          setEntry(key, { value, expiry });
+          expiry = Date.now() + exVal * 1000;
+          i++;
           break;
 
         case "NX":
-          const val = getEntry(key);
-          if (val === null) {
-            setEntry(key, { value, expiry });
-          }
+          nx = true;
           break;
 
         case "XX":
-          setEntry(key, { value, expiry });
+          xx = true;
           break;
 
         default:
-          return formatString({ type: "error", str: "Invalid option" });
+          return formatString({ type: "error", str: `Invalid option ${opt}` });
       }
-    } else {
-      setEntry(key, { value });
     }
+
+    const exists = getEntry(key) !== null;
+
+    if (nx && exists) {
+      return formatString({ type: "bulk", str: null });
+    }
+
+    if (xx && !exists) {
+      return formatString({ type: "bulk", str: null });
+    }
+
+    setEntry(key, { value, expiry });
     return formatString({ type: "simple", str: "OK" });
   },
 
